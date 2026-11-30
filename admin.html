@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050b08">
+<title>Мережевий адміністратор — інтерактивний тренажер</title>
+<style>
+:root{
+  --bg:#050907;--panel:#0a1510;--panel2:#0c1c14;--line:#1c4930;--green:#68ff91;
+  --green2:#27c65a;--muted:#9ab8a2;--text:#d9f5df;--amber:#ffd166;--red:#ff7777;
+  --aqua:#65f4e2;--shadow:0 12px 36px rgba(0,0,0,.35)
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 75% 0%,#0b2115 0%,var(--bg) 48%);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif;line-height:1.58}
+button,input{font:inherit}
+button{cursor:pointer}
+a{color:var(--green);text-underline-offset:3px}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 22px;background:rgba(4,10,7,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.04em;color:#e5ffeb}
+.brand-mark{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--green2);border-radius:8px;color:var(--green);font-family:Consolas,monospace;box-shadow:0 0 16px #27c65a33}
+.top-progress{display:flex;align-items:center;gap:12px;min-width:min(40vw,330px)}
+.progress-track{height:7px;flex:1;background:#14291b;border-radius:30px;overflow:hidden;border:1px solid #21452c}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#1c9842,var(--green));transition:width .35s}
+.progress-label{color:var(--muted);font-size:.82rem;white-space:nowrap}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1500px;margin:0 auto;min-height:calc(100vh - 60px)}
+.sidebar{position:sticky;top:59px;align-self:start;height:calc(100vh - 59px);overflow:auto;padding:22px 14px 30px;border-right:1px solid #163522;background:rgba(4,12,8,.52)}
+.side-title{margin:0 10px 12px;color:#6f9c7a;font:700 .72rem Consolas,monospace;text-transform:uppercase;letter-spacing:.14em}
+.nav-list{display:grid;gap:5px}
+.nav-item{width:100%;display:grid;grid-template-columns:32px 1fr auto;gap:9px;align-items:center;text-align:left;border:1px solid transparent;background:transparent;color:#b8d2bf;padding:9px 10px;border-radius:9px;transition:.18s}
+.nav-item:hover{background:#0c2115;border-color:#1b4c2b;color:#e2ffe8}
+.nav-item.active{background:linear-gradient(90deg,#12351e,#0a1b11);border-color:#26733c;color:#e7ffeb;box-shadow:inset 3px 0 var(--green2)}
+.nav-num{font:700 .78rem Consolas,monospace;color:#62c97e}
+.nav-name{font-size:.9rem}
+.nav-done{color:var(--green);font-size:.85rem}
+.side-tip{margin:22px 8px 0;padding:13px;border:1px solid #21452c;border-radius:9px;background:#09170e;color:#9bbca3;font-size:.82rem}
+main{min-width:0;padding:30px clamp(18px,4vw,58px) 60px}
+.hero{padding:26px 0 22px;border-bottom:1px solid #183a25;margin-bottom:28px}
+.eyebrow{font:700 .75rem Consolas,monospace;letter-spacing:.16em;color:var(--green2);text-transform:uppercase}
+h1{font-size:clamp(2rem,4vw,3.5rem);line-height:1.08;margin:10px 0 15px;letter-spacing:-.04em;color:#edfff0}
+.hero p{max-width:800px;color:#aec9b5;font-size:1.04rem;margin:0}
+.hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.tag{border:1px solid #245333;background:#0b1b11;color:#98d9a8;padding:5px 10px;border-radius:30px;font-size:.77rem}
+.lesson{display:none;animation:appear .25s ease}
+.lesson.active{display:block}
+@keyframes appear{from{opacity:.3;transform:translateY(5px)}to{opacity:1;transform:none}}
+.lesson-head{display:flex;gap:16px;align-items:flex-start;margin-bottom:22px}
+.lesson-index{flex:0 0 48px;height:48px;display:grid;place-items:center;border:1px solid #2b7540;border-radius:12px;color:var(--green);background:#0c2113;font:700 1.05rem Consolas,monospace;box-shadow:0 0 20px #25cf5630}
+h2{font-size:clamp(1.55rem,3vw,2.15rem);line-height:1.2;margin:0 0 9px;color:#eaffed}
+.lead{margin:0;color:#9fbea7;max-width:850px}
+h3{font-size:1.12rem;color:#c9f4d1;margin:25px 0 9px}
+p{margin:9px 0;color:#c2d9c8}
+strong{color:#e6ffea}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.info-card{background:linear-gradient(145deg,#0b1a11,#08120c);border:1px solid #1b4429;border-radius:13px;padding:17px;box-shadow:var(--shadow)}
+.info-card h3{margin:0 0 8px;font-size:1rem}
+.info-card p{font-size:.93rem;margin:6px 0;color:#b4ceb9}
+.info-card .mini{color:#78c88c;font: .76rem Consolas,monospace;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
+.callout{margin:18px 0;padding:15px 17px;border-left:3px solid var(--green2);background:#0b1c11;border-radius:0 10px 10px 0;color:#ccebd2}
+.callout.warn{border-left-color:var(--amber);background:#211b0b;color:#f3e3b5}
+.callout p{margin:4px 0}
+.callout strong{color:inherit}
+.steps{counter-reset:step;display:grid;gap:10px;margin:14px 0}
+.step{counter-increment:step;display:grid;grid-template-columns:32px 1fr;gap:12px;padding:12px 14px;background:#09170e;border:1px solid #183c24;border-radius:10px}
+.step:before{content:counter(step);width:28px;height:28px;display:grid;place-items:center;border:1px solid #28623a;border-radius:50%;color:var(--green);font:700 .85rem Consolas,monospace}
+.step p{margin:0;font-size:.94rem}
+code,.inline-code{font-family:Consolas,Monaco,monospace;color:#9dffb5;background:#07130b;border:1px solid #1a3a24;border-radius:5px;padding:2px 6px}
+.command-chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip-btn{border:1px solid #28613a;background:#0a1b10;color:#a8f5b6;border-radius:7px;padding:7px 10px;font: .84rem Consolas,monospace}
+.chip-btn:hover{background:#12351e;border-color:#4cc76a}
+.two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.9fr);gap:16px;align-items:start}
+.terminal-card,.explain-card{border:1px solid #235334;border-radius:13px;overflow:hidden;background:#050b07;box-shadow:var(--shadow)}
+.window-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;background:#0c1a11;border-bottom:1px solid #1e482c;color:#8db99a;font: .76rem Consolas,monospace}
+.window-dots{display:flex;gap:5px}.window-dots i{width:8px;height:8px;border-radius:50%;background:#2b6b3c}.window-dots i:first-child{background:#b87345}.window-dots i:nth-child(2){background:#a58c3e}
+.terminal-screen{height:310px;overflow:auto;padding:15px 14px;background:#020704;color:#75f995;font: .88rem/1.55 Consolas,Monaco,monospace;position:relative;isolation:isolate}
+.terminal-screen:after{content:"";position:sticky;pointer-events:none;display:block;inset:0;height:0;box-shadow:0 0 22px #40ed6930}
+.terminal-screen.crt{animation:flicker 4s infinite;background:radial-gradient(ellipse at center,#09200d 0%,#020704 75%)}
+.terminal-screen.crt:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;background:repeating-linear-gradient(to bottom,transparent 0,rgba(58,255,105,.025) 1px,transparent 2px,transparent 4px);mix-blend-mode:screen}
+@keyframes flicker{0%,96%,98%,100%{opacity:1}97%{opacity:.91}99%{opacity:.96}}
+.terminal-screen.aqua{color:#65f4e2}
+.terminal-line{white-space:pre-wrap;overflow-wrap:anywhere;min-height:1.4em;cursor:pointer;border-radius:3px;padding:0 2px}
+.terminal-line:hover,.terminal-line.selected{background:#174327;color:#effff2}
+.terminal-line.dim{color:#74a882}
+.prompt-form{display:flex;align-items:center;gap:7px;padding:10px 13px;background:#07120b;border-top:1px solid #183a25}
+.prompt-label{font: .85rem Consolas,monospace;color:#78e895;white-space:nowrap}
+.command-input{min-width:0;flex:1;background:transparent;border:0;outline:0;color:#e0ffe6;font: .9rem Consolas,monospace}
+.command-input::placeholder{color:#547b5e}
+.run-btn,.secondary-btn,.primary-btn{border:1px solid #31844a;background:#0d2b17;color:#caffd4;padding:8px 12px;border-radius:7px;font-weight:700;font-size:.82rem}
+.run-btn:hover,.primary-btn:hover{background:#164326;box-shadow:0 0 14px #39e56530}
+.secondary-btn{border-color:#31523a;background:#0b160e;color:#9fc4a8}
+.secondary-btn:hover{background:#14291a}
+.terminal-actions{display:flex;gap:7px;padding:0 13px 12px;background:#07120b}
+.explain-card{background:#09140d;min-height:420px}
+.explain-head{padding:13px 15px;border-bottom:1px solid #1d4329;color:#9cdcab;font:700 .78rem Consolas,monospace;letter-spacing:.08em;text-transform:uppercase}
+.explain-body{padding:15px;max-height:385px;overflow:auto}
+.explain-body h3{margin:0 0 9px;font-size:1.05rem;color:#d7ffdf}
+.explain-body p{font-size:.91rem;color:#afcbb6}
+.explain-body .hint{padding:10px;margin:12px 0;background:#102519;border:1px solid #235234;border-radius:8px;color:#bfe7c8;font-size:.86rem}
+.note-list{list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}
+.note-list li{font-size:.85rem;color:#aecbb5;padding:8px 9px;border:1px solid #193b25;border-radius:7px;background:#07110b}
+.note-list b{color:#77e994;font-family:Consolas,monospace;margin-right:5px}
+.lesson-footer{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:30px;padding-top:18px;border-top:1px solid #1b3c26}
+.footer-status{color:#739b7d;font-size:.82rem}
+.primary-btn{padding:10px 16px;font-size:.9rem}
+.quiz{margin:20px 0;padding:17px;background:#0a1910;border:1px solid #245133;border-radius:12px}
+.quiz h3{margin:0 0 12px}
+.quiz-question{margin:13px 0;padding:12px;border:1px solid #1d432a;border-radius:9px;background:#07120b}
+.quiz-question p{margin:0 0 10px;color:#d7efdc;font-weight:600}
+.option{display:flex;gap:9px;align-items:flex-start;margin:7px 0;color:#b3cdb9;font-size:.91rem;cursor:pointer}
+.option input{accent-color:#38d963;margin-top:5px}
+.quiz-feedback{min-height:24px;color:var(--green);font-weight:700;margin-top:10px}
+.table-wrap{overflow-x:auto;margin:13px 0}
+table{border-collapse:collapse;width:100%;min-width:460px;font-size:.9rem}
+th,td{padding:10px 12px;text-align:left;border:1px solid #24472d}
+th{background:#102519;color:#baf3c6}td{color:#bdd5c3;background:#08140c}
+.footer-note{margin-top:26px;color:#76977e;font-size:.8rem}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.sidebar{position:static;height:auto;border-right:0;border-bottom:1px solid #173b24;padding:12px 14px}.side-title{margin:4px 4px 9px}.nav-list{display:flex;overflow:auto;padding-bottom:3px}.nav-item{min-width:max-content;width:auto;grid-template-columns:25px 1fr auto;padding:8px 10px}.side-tip{display:none}main{padding-top:22px}}
+@media(max-width:760px){.two-col,.grid-2{grid-template-columns:1fr}.topbar{padding:10px 13px}.brand{font-size:.88rem}.top-progress{min-width:120px}.progress-label{font-size:.72rem}.terminal-screen{height:260px}.explain-card{min-height:260px}.explain-body{max-height:none}.lesson-head{gap:11px}.lesson-index{flex-basis:40px;height:40px}}
+@media(max-width:420px){.brand-mark{width:30px;height:30px}.brand{gap:7px;font-size:.78rem}.top-progress{gap:6px}.progress-label{display:none}.prompt-label{font-size:.72rem}.run-btn{padding:7px 8px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">&gt;_</span><span>NET / ADMIN LAB</span></div>
+  <div class="top-progress" aria-label="Прогрес навчання"><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div><span class="progress-label" id="progressLabel">0 / 9 тем</span></div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+  <p class="side-title">Навчальна програма</p>
+  <nav class="nav-list" id="navList" aria-label="Розділи тренажера">
+    <button class="nav-item active" data-go="0"><span class="nav-num">00</span><span class="nav-name">Хто такий адміністратор</span><span class="nav-done"></span></button>
+    <button class="nav-item" data-go="1"><span class="nav-num">01</span><span class="nav-name">Консоль Windows</span><span class="nav-done"></span></button>
+    <button class="nav-item" data-go="2"><span class="nav-num">02</span><span class="nav-name">color 3 · dir /s</span><span class="nav-done"></span></button>
+    <button class="nav-item" data-go="3"><span class="nav-num">03</span><span class="nav-name">ipconfig</span><span class="nav-done"></span></button>
+    <button class="nav-item" data-go="4"><span class="nav-num">04</span><span class="nav-name">ping</span><span class="nav-done"></span></button>
+    <button class="nav-item" data-go="5"><span class="nav-num">05</span><span class="nav-name">tracert</span><span class="nav-done"></span></button>
+    <button class="nav-item" data-go="6"><span class="nav-num">06</span><span class="nav-name">IP та MAC-адреси</span><span class="nav-done"></span></button>
+    <button class="nav-item" data-go="7"><span class="nav-num">07</span><span class="nav-name">DNS — адресна книга</span><span class="nav-done"></span></button>
+    <button class="nav-item" data-go="8"><span class="nav-num">08</span><span class="nav-name">nslookup</span><span class="nav-done"></span></button>
+  </nav>
+  <div class="side-tip"><strong>Порада лабораторії</strong><br>Читай не лише команду, а й пояснення до кожного рядка. Справжній фахівець прагне зрозуміти причину, а не просто запам'ятати текст.</div>
+</aside>
+<main>
+  <section class="hero">
+    <div class="eyebrow">Інтерактивний курс · базова діагностика мережі</div>
+    <h1>Мережа під контролем</h1>
+    <p>Познайомся з роботою системного адміністратора, навчися читати мережеву інформацію та спробуй основні команди Windows у безпечній навчальній консолі.</p>
+    <div class="hero-tags"><span class="tag">9 навчальних тем</span><span class="tag">симуляція команд</span><span class="tag">пояснення рядок за рядком</span><span class="tag">працює офлайн</span></div>
+  </section>
+
+  <!-- 00 -->
+  <section class="lesson active" id="lesson-0">
+    <div class="lesson-head"><div class="lesson-index">00</div><div><h2>Хто такий системний адміністратор мережі?</h2><p class="lead">Це фахівець, який допомагає комп'ютерам, серверам, маршрутизаторам і людям працювати разом — надійно, безпечно та передбачувано.</p></div></div>
+    <p>Уяви школу, де є комп'ютерний клас, Wi-Fi, принтери, електронний журнал і спільні файли. Щоб усе це працювало, пристрої мають бути правильно налаштовані та з'єднані. За цим стежить системний або мережевий адміністратор.</p>
+    <div class="grid-2">
+      <article class="info-card"><div class="mini">01 · Інфраструктура</div><h3>Налаштовує обладнання</h3><p>Під'єднує та налаштовує маршрутизатори, комутатори, точки доступу Wi-Fi, сервери й робочі комп'ютери. Стежить, щоб пристрої могли обмінюватися даними.</p></article>
+      <article class="info-card"><div class="mini">02 · Облікові записи</div><h3>Керує доступом</h3><p>Створює облікові записи, налаштовує права користувачів і груп. Учень має доступ до навчальних матеріалів, а не до приватних документів адміністрації.</p></article>
+      <article class="info-card"><div class="mini">03 · Надійність</div><h3>Запобігає проблемам</h3><p>Оновлює системи, перевіряє резервні копії, стежить за вільним місцем і станом обладнання. Важливо не лише полагодити збій, а й зменшити шанс його повторення.</p></article>
+      <article class="info-card"><div class="mini">04 · Діагностика</div><h3>Шукає причину несправності</h3><p>З'ясовує, де саме виникла проблема: у кабелі, Wi-Fi, налаштуваннях комп'ютера, DNS, маршрутизаторі чи на віддаленому сервері.</p></article>
+      <article class="info-card"><div class="mini">05 · Безпека</div><h3>Захищає дані</h3><p>Використовує оновлення, надійні паролі, мінімально необхідні права, резервне копіювання та правила доступу. Не відкриває доступ «усім до всього» заради зручності.</p></article>
+      <article class="info-card"><div class="mini">06 · Комунікація</div><h3>Пояснює людям</h3><p>Допомагає користувачам, ставить уточнювальні запитання, описує проблему зрозумілою мовою й записує, що було змінено.</p></article>
+    </div>
+    <h3>Як мислить адміністратор?</h3>
+    <div class="steps">
+      <div class="step"><p><strong>Спочатку спостерігає.</strong> Що саме не працює? У одного користувача чи в усіх? Коли проблема почалася?</p></div>
+      <div class="step"><p><strong>Перевіряє гіпотези.</strong> Наприклад, чи отримав комп'ютер IP-адресу і чи доступний маршрутизатор.</p></div>
+      <div class="step"><p><strong>Змінює обережно.</strong> Перед важливою зміною розуміє її наслідки й, коли потрібно, готує спосіб повернення назад.</p></div>
+      <div class="step"><p><strong>Перевіряє результат і документує.</strong> Після ремонту повторює тест і записує висновок, щоб наступного разу не починати з нуля.</p></div>
+    </div>
+    <div class="callout warn"><strong>Головна думка: «здаватися» фахівцем — не те саме, що ним бути.</strong><p>Зелений текст на чорному екрані, швидке клацання клавіш і складні слова можуть створювати враження компетентності. Але вони не доводять, що людина розуміє мережу. Справжня компетентність — це вміння пояснити, що перевіряєш, чому обрав саме цей крок, які ризики має зміна і як переконаєшся, що проблема справді зникла.</p></div>
+    <div class="grid-2">
+      <article class="info-card"><div class="mini">Лише вигляд</div><h3>«Здаватися»</h3><p>Говорити незрозумілими термінами, копіювати команди навмання, удавати, що кожна помилка — ознака «хакерської роботи», приховувати невідоме.</p></article>
+      <article class="info-card"><div class="mini">Реальна робота</div><h3>«Бути»</h3><p>Ставити запитання, перевіряти факти, визнавати невпевненість, пояснювати простими словами, берегти дані й відповідати за власні зміни.</p></article>
+    </div>
+    <p>Не потрібно знати все напам'ять. Потрібно вміти знайти достовірну документацію, провести безпечну перевірку й чесно сказати: «Я поки не знаю, але ось як це перевірю».</p>
+    <div class="lesson-footer"><span class="footer-status">Після читання переходь до першого інструмента.</span><button class="primary-btn" onclick="goTo(1)">Далі: консоль Windows →</button></div>
+  </section>
+
+  <!-- 01 -->
+  <section class="lesson" id="lesson-1">
+    <div class="lesson-head"><div class="lesson-index">01</div><div><h2>Що таке консоль і як її відкрити?</h2><p class="lead">Консоль — це текстове вікно, у якому ми вводимо команди, а операційна система повертає результат.</p></div></div>
+    <p>Зазвичай ми взаємодіємо з Windows через вікна, кнопки та меню. Але багато адміністративних інструментів мають текстовий інтерфейс. Це не «секретний режим» і не щось магічне: просто ще один спосіб дати комп'ютеру чітку інструкцію.</p>
+    <div class="grid-2">
+      <article class="info-card"><div class="mini">Command Prompt</div><h3>Командний рядок (CMD)</h3><p>Класична оболонка Windows. У ній працюють команди <code>ipconfig</code>, <code>ping</code>, <code>tracert</code>, <code>nslookup</code>, <code>dir</code> та багато інших.</p></article>
+      <article class="info-card"><div class="mini">PowerShell</div><h3>PowerShell</h3><p>Сучасніша оболонка та мова автоматизації. Вона має власні команди й можливості, але багато звичних мережевих утиліт Windows доступні і там.</p></article>
+    </div>
+    <h3>Три способи відкрити CMD у Windows 10/11</h3>
+    <div class="steps">
+      <div class="step"><p>Натисни <strong>Win + R</strong>, введи <code>cmd</code> і натисни Enter. Відкриється командний рядок.</p></div>
+      <div class="step"><p>Відкрий меню «Пуск», почни вводити <strong>Командний рядок</strong> або <strong>Command Prompt</strong> та вибери знайдену програму.</p></div>
+      <div class="step"><p>Відкрий <strong>Windows Terminal</strong> через меню «Пуск». У ньому можна працювати з CMD або PowerShell — залежно від вибраної вкладки.</p></div>
+    </div>
+    <div class="callout"><strong>Що означає запрошення командного рядка?</strong><p>Наприклад, <code>C:\Users\Student&gt;</code>. Це підказка: оболонка готова прийняти команду. Частина до символу <code>&gt;</code> зазвичай показує поточну папку. Ти вводиш команду після цього символу й натискаєш Enter.</p></div>
+    <h3>Спробуй у симуляторі</h3>
+    <p>Натисни одну з кнопок або введи команду самостійно. Команди виконуються лише всередині цього навчального прикладу.</p>
+    <div class="command-chips"><button class="chip-btn" onclick="fillCommand('help')">help</button><button class="chip-btn" onclick="fillCommand('whoami')">whoami</button><button class="chip-btn" onclick="fillCommand('dir')">dir</button><button class="chip-btn" onclick="fillCommand('cd')">cd</button></div>
+    <div class="two-col"><div class="terminal-card"><div class="window-bar"><span>CMD · навчальне середовище</span><span class="window-dots"><i></i><i></i><i></i></span></div><div class="terminal-screen" id="terminal" role="log" aria-live="polite"><div class="terminal-line dim">Microsoft Windows [Навчальна симуляція]</div><div class="terminal-line dim">Введи help, щоб побачити доступні команди.</div><div class="terminal-line">C:\School&gt;</div></div><form class="prompt-form" id="commandForm"><span class="prompt-label">C:\School&gt;</span><input id="commandInput" class="command-input" autocomplete="off" spellcheck="false" placeholder="введи команду..." aria-label="Команда для симуляції"><button class="run-btn" type="submit">Виконати ↵</button></form><div class="terminal-actions"><button class="secondary-btn" type="button" onclick="clearTerminal()">Очистити екран</button><button class="secondary-btn" type="button" onclick="resetTerminal()">Скинути приклад</button></div></div><aside class="explain-card"><div class="explain-head">// Коментарі до виконання</div><div class="explain-body" id="explainBody"><h3>Очікую на команду</h3><p>Введи <code>help</code>, <code>whoami</code>, <code>dir</code> або <code>cd</code>. Після запуску тут з'явиться пояснення, що означає результат.</p><div class="hint">Порада: команда — це коротке ім'я дії. Параметри після неї уточнюють, що саме потрібно зробити.</div></div></aside></div>
+    <div class="callout warn"><strong>Правило безпеки.</strong><p>Не запускай незнайомі команди з випадкових сайтів або повідомлень. Деякі команди можуть видаляти файли, змінювати налаштування чи встановлювати програми. У цьому курсі ми працюємо з командами перегляду та діагностики.</p></div>
+    <div class="lesson-footer"><span class="footer-status">Наступна тема — зелена консоль і її справжня історія.</span><button class="primary-btn" onclick="goTo(2)">Далі: color і dir →</button></div>
+  </section>
+
+  <!-- 02 -->
+  <section class="lesson" id="lesson-2">
+    <div class="lesson-head"><div class="lesson-index">02</div><div><h2>color 3 та dir /s: зелена консоль</h2><p class="lead">Знайомимося з двома простими командами й відділяємо реальні можливості комп'ютера від красивого кіношного образу.</p></div></div>
+    <h3>Звідки взялася естетика зеленого екрана?</h3>
+    <p>До сучасних пласких LCD/LED-екранів широко використовувалися монітори з електронно-променевою трубкою — <strong>CRT</strong>. Електронний промінь малював зображення на люмінофорному шарі екрана. У деяких терміналах символи світилися зеленим або бурштиновим кольором на темному тлі. Це була практична особливість певних типів дисплеїв, а згодом — впізнаваний образ комп'ютерної техніки.</p>
+    <p>Кіно та ігри перетворили цей образ на візуальну мову «комп'ютерної таємниці»: темна кімната, зелені символи, рядки, що швидко змінюються. Фільм <strong>«Матриця» (1999)</strong> зробив зелені потоки символів особливо впізнаваними для масової аудиторії. Але це художній прийом, а не типовий вигляд роботи кожного адміністратора чи програміста.</p>
+    <div class="grid-2">
+      <article class="info-card"><div class="mini">Історичне джерело образу</div><h3>CRT-термінали</h3><p>Монохромні дисплеї, світіння люмінофора, контраст між темним тлом і символами. Різні пристрої могли мати зелене, бурштинове або інше забарвлення.</p></article>
+      <article class="info-card"><div class="mini">Попкультурний образ</div><h3>Кіно та відеоігри</h3><p>Драматичне миготіння, швидкий друк і потоки коду допомагають глядачеві миттєво зрозуміти: «на екрані відбувається щось технічне». У реальній роботі все часто значно спокійніше.</p></article>
+    </div>
+    <h3>Що насправді робить команда color?</h3>
+    <p>У CMD команда <code>color</code> змінює кольори тексту й тла в поточному вікні. Наприклад, <code>color 3</code> задає тексту колір «aqua» — бірюзовий/аква — і залишає стандартний колір тла. Команда сама по собі <strong>не вмикає миготіння</strong>.</p>
+    <div class="callout"><strong>Як отримати класичний чорний фон і світло-зелений текст?</strong><p>У CMD можна використати <code>color 0A</code>: <code>0</code> — чорний фон, <code>A</code> — світло-зелений текст. У цьому тренажері CRT-мерехтіння — лише CSS-ефект для атмосфери; реальна команда його не створює.</p></div>
+    <h3>А що робить dir /s?</h3>
+    <p><code>dir</code> показує список файлів і папок у поточному каталозі. Параметр <code>/s</code> просить показати вміст також у всіх вкладених папках. Це може створити довгий список рядків, але команда лише переглядає структуру папок — вона не «зламує» комп'ютер і не шукає щось в Інтернеті.</p>
+    <div class="callout warn"><strong>Не плутай вигляд із навичкою.</strong><p>Ефектний зелений екран може справити враження, але він не доводить професійності. Адміністратор має розуміти, у якій папці виконує <code>dir /s</code>, чому список великий і що саме шукає. Якщо людина просто копіює команди заради видовища, вона «здається» фахівцем, але ще не демонструє реального розуміння.</p></div>
+    <h3>Запусти послідовність</h3>
+    <p>Виконуй команди окремо: спочатку зміни колір, потім переглянь дерево навчальної папки.</p>
+    <div class="command-chips"><button class="chip-btn" onclick="fillCommand('color 3')">color 3</button><button class="chip-btn" onclick="fillCommand('color 0A')">color 0A</button><button class="chip-btn" onclick="fillCommand('dir /s')">dir /s</button><button class="chip-btn" onclick="runColorDirExercise()">▶ Уся вправа: color 3 + dir /s</button></div>
+    <div class="two-col"><div class="terminal-card"><div class="window-bar"><span>CMD · CRT visual mode</span><span class="window-dots"><i></i><i></i><i></i></span></div><div class="terminal-screen" id="terminal2" role="log" aria-live="polite"><div class="terminal-line dim">Навчальна папка: C:\School</div><div class="terminal-line">C:\School&gt;</div></div><form class="prompt-form" id="commandForm2"><span class="prompt-label">C:\School&gt;</span><input id="commandInput2" class="command-input" autocomplete="off" spellcheck="false" placeholder="color 3 або dir /s" aria-label="Команда для симуляції"><button class="run-btn" type="submit">Виконати ↵</button></form><div class="terminal-actions"><button class="secondary-btn" type="button" onclick="clearTerminal('terminal2','explainBody2')">Очистити екран</button><button class="secondary-btn" type="button" onclick="resetTerminal('terminal2','explainBody2')">Скинути приклад</button></div></div><aside class="explain-card"><div class="explain-head">// Пояснення та історія</div><div class="explain-body" id="explainBody2"><h3>Почни з color 3</h3><p>Колір тексту зміниться на бірюзовий. Потім введи <code>dir /s</code>, щоб побачити структуру навчальної папки.</p><div class="hint">Зелена анімація цього вікна — декоративна імітація старого CRT-монітора, а не справжня дія команди.</div></div></aside></div>
+    <div class="lesson-footer"><span class="footer-status">Далі навчимося переглядати мережеві налаштування.</span><button class="primary-btn" onclick="goTo(3)">Далі: ipconfig →</button></div>
+  </section>
+
+  <!-- 03 -->
+  <section class="lesson" id="lesson-3">
+    <div class="lesson-head"><div class="lesson-index">03</div><div><h2>ipconfig — паспорт мережевого підключення</h2><p class="lead">Команда показує, які мережеві параметри налаштовані на твоєму комп'ютері.</p></div></div>
+    <p>Комп'ютер може мати кілька мережевих адаптерів: Wi-Fi, Ethernet (кабель), віртуальні адаптери для VPN або віртуальних машин. Команда <code>ipconfig</code> допомагає побачити їхні основні IP-налаштування.</p>
+    <h3>Запусти команду</h3><div class="command-chips"><button class="chip-btn" onclick="fillCommand('ipconfig')">ipconfig</button><button class="chip-btn" onclick="fillCommand('ipconfig /all')">ipconfig /all</button></div>
+    <div class="two-col"><div class="terminal-card"><div class="window-bar"><span>CMD · network configuration</span><span class="window-dots"><i></i><i></i><i></i></span></div><div class="terminal-screen" id="terminal3" role="log" aria-live="polite"><div class="terminal-line dim">Навчальний комп'ютер · зразкові параметри</div><div class="terminal-line">C:\School&gt;</div></div><form class="prompt-form" id="commandForm3"><span class="prompt-label">C:\School&gt;</span><input id="commandInput3" class="command-input" autocomplete="off" spellcheck="false" placeholder="ipconfig" aria-label="Команда для симуляції"><button class="run-btn" type="submit">Виконати ↵</button></form><div class="terminal-actions"><button class="secondary-btn" onclick="clearTerminal('terminal3','explainBody3')" type="button">Очистити екран</button><button class="secondary-btn" onclick="resetTerminal('terminal3','explainBody3')" type="button">Скинути приклад</button></div></div><aside class="explain-card"><div class="explain-head">// Розбір результату</div><div class="explain-body" id="explainBody3"><h3>Що побачимо?</h3><p>Вивід покаже адаптер, IPv4/IPv6-адресу, маску підмережі та шлюз. Команда <code>ipconfig /all</code> додає детальніші поля.</p></div></aside></div>
+    <h3>На які рядки дивитися?</h3>
+    <div class="table-wrap"><table><thead><tr><th>Поле</th><th>Що означає</th><th>Приклад</th></tr></thead><tbody><tr><td>IPv4 Address</td><td>IP-адреса цього мережевого інтерфейсу</td><td><code>192.168.1.24</code></td></tr><tr><td>Subnet Mask</td><td>Допомагає визначити, яка частина адреси належить мережі</td><td><code>255.255.255.0</code></td></tr><tr><td>Default Gateway</td><td>Маршрутизатор, через який пристрій зазвичай виходить в інші мережі</td><td><code>192.168.1.1</code></td></tr><tr><td>DNS Servers</td><td>Сервери, які допомагають знаходити IP за доменним ім'ям</td><td><code>192.168.1.1</code></td></tr><tr><td>Physical Address</td><td>MAC-адреса мережевого адаптера (видно у <code>/all</code>)</td><td><code>08-00-27-AA-BB-CC</code></td></tr></tbody></table></div>
+    <p>Зверни увагу: приклади вище — умовна навчальна мережа. На твоєму комп'ютері значення можуть бути іншими. Це нормально: мережі мають різну будову.</p>
+    <div class="callout"><strong>Міні-висновок.</strong><p>Якщо IPv4-адреса відсутня або починається з <code>169.254.</code>, це може свідчити, що комп'ютер не отримав звичайні налаштування від DHCP-сервера. Це не готовий діагноз, а підказка, що перевірити далі.</p></div>
+    <div class="lesson-footer"><span class="footer-status">Наступне запитання: чи відповідає інший пристрій?</span><button class="primary-btn" onclick="goTo(4)">Далі: ping →</button></div>
+  </section>
+
+  <!-- 04 -->
+  <section class="lesson" id="lesson-4">
+    <div class="lesson-head"><div class="lesson-index">04</div><div><h2>ping — чи є зв'язок?</h2><p class="lead">Команда перевіряє, чи отримує наш комп'ютер відповідь від іншого пристрою через мережу.</p></div></div>
+    <p><code>ping</code> надсилає спеціальні повідомлення ICMP Echo Request і чекає на відповідь Echo Reply. Якщо відповідь приходить, Windows показує час очікування — зазвичай у мілісекундах (ms).</p>
+    <div class="grid-2"><article class="info-card"><div class="mini">Запит</div><h3>Echo Request</h3><p>«Привіт, чи ти мене чуєш? Надішли відповідь». Це тестове мережеве повідомлення, а не звичайний текстовий чат.</p></article><article class="info-card"><div class="mini">Відповідь</div><h3>Echo Reply</h3><p>«Так, повідомлення дійшло, ось відповідь». Час показує приблизну тривалість шляху туди й назад.</p></article></div>
+    <h3>Спробуй симуляцію</h3><p>За замовчуванням Windows зазвичай надсилає чотири запити. У тренажері використовуємо фіксовані навчальні приклади.</p>
+    <div class="command-chips"><button class="chip-btn" onclick="fillCommand('ping 192.168.1.1')">ping 192.168.1.1</button><button class="chip-btn" onclick="fillCommand('ping 203.0.113.10')">ping 203.0.113.10</button><button class="chip-btn" onclick="fillCommand('ping no-such-host.invalid')">ping no-such-host.invalid</button></div>
+    <div class="two-col"><div class="terminal-card"><div class="window-bar"><span>CMD · ICMP echo test</span><span class="window-dots"><i></i><i></i><i></i></span></div><div class="terminal-screen" id="terminal4" role="log" aria-live="polite"><div class="terminal-line dim">Приклади доступності мережі · результат змодельовано</div><div class="terminal-line">C:\School&gt;</div></div><form class="prompt-form" id="commandForm4"><span class="prompt-label">C:\School&gt;</span><input id="commandInput4" class="command-input" autocomplete="off" spellcheck="false" placeholder="ping 192.168.1.1" aria-label="Команда для симуляції"><button class="run-btn" type="submit">Виконати ↵</button></form><div class="terminal-actions"><button class="secondary-btn" onclick="clearTerminal('terminal4','explainBody4')" type="button">Очистити екран</button><button class="secondary-btn" onclick="resetTerminal('terminal4','explainBody4')" type="button">Скинути приклад</button></div></div><aside class="explain-card"><div class="explain-head">// Що означають відповіді?</div><div class="explain-body" id="explainBody4"><h3>Навіщо ping?</h3><p>Це швидка перевірка мережевої досяжності. Вона корисна, але не дає повної відповіді про стан сайту чи програми.</p></div></aside></div>
+    <h3>Як читати результат?</h3><p><code>time=4ms</code> означає, що відповідь повернулася приблизно за 4 мілісекунди. <code>TTL</code> — лічильник часу життя пакета, який зменшують маршрутизатори. Рядок <code>Request timed out</code> означає, що відповідь не надійшла вчасно.</p>
+    <div class="callout warn"><strong>Важливе обмеження.</strong><p>Якщо ping не відповідає, це не завжди означає, що сервер вимкнений: мережевий екран може блокувати ICMP. І навпаки, успішний ping не гарантує, що сайт працює правильно — вебсервер або сама сторінка можуть мати окрему проблему.</p></div>
+    <div class="lesson-footer"><span class="footer-status">Тепер подивимося, через які вузли проходить шлях.</span><button class="primary-btn" onclick="goTo(5)">Далі: tracert →</button></div>
+  </section>
+
+  <!-- 05 -->
+  <section class="lesson" id="lesson-5">
+    <div class="lesson-head"><div class="lesson-index">05</div><div><h2>tracert — маршрут до адресата</h2><p class="lead">Команда показує проміжні мережеві вузли, через які проходить шлях від твого комп'ютера до іншого вузла.</p></div></div>
+    <p>Коли ти відкриваєш сайт, дані часто проходять через кілька маршрутизаторів. Команда <code>tracert</code> (скорочення від *trace route*) намагається виявити ці проміжні кроки — їх називають <strong>переходами</strong> або <em>hops</em>.</p>
+    <h3>Як Windows знаходить переходи?</h3>
+    <p>Команда надсилає пробні пакети з маленьким значенням TTL. Перший пакет має TTL=1: перший маршрутизатор зменшує значення до нуля й повертає повідомлення про завершення TTL. Далі TTL збільшується, і перевірка просувається до наступного вузла. Так поступово вимальовується маршрут.</p>
+    <div class="callout"><strong>Уяви подорож автобусом.</strong><p>Ти знаєш початкову й кінцеву зупинки, але хочеш побачити пересадки. Кожен рядок tracert — це черговий мережевий вузол на шляху. Час у трьох колонках — окремі вимірювання затримки для цього переходу.</p></div>
+    <h3>Спробуй команду</h3><div class="command-chips"><button class="chip-btn" onclick="fillCommand('tracert 203.0.113.10')">tracert 203.0.113.10</button><button class="chip-btn" onclick="fillCommand('tracert -d 203.0.113.10')">tracert -d 203.0.113.10</button></div>
+    <div class="two-col"><div class="terminal-card"><div class="window-bar"><span>CMD · route trace</span><span class="window-dots"><i></i><i></i><i></i></span></div><div class="terminal-screen" id="terminal5" role="log" aria-live="polite"><div class="terminal-line dim">Навчальний маршрут · адреси документаційного діапазону</div><div class="terminal-line">C:\School&gt;</div></div><form class="prompt-form" id="commandForm5"><span class="prompt-label">C:\School&gt;</span><input id="commandInput5" class="command-input" autocomplete="off" spellcheck="false" placeholder="tracert 203.0.113.10" aria-label="Команда для симуляції"><button class="run-btn" type="submit">Виконати ↵</button></form><div class="terminal-actions"><button class="secondary-btn" onclick="clearTerminal('terminal5','explainBody5')" type="button">Очистити екран</button><button class="secondary-btn" onclick="resetTerminal('terminal5','explainBody5')" type="button">Скинути приклад</button></div></div><aside class="explain-card"><div class="explain-head">// Розбір маршруту</div><div class="explain-body" id="explainBody5"><h3>Що шукати?</h3><p>Номер переходу, час відповіді та IP-адресу проміжного вузла. Зірочки означають, що відповідь не надійшла в межах очікування.</p></div></aside></div>
+    <p>Параметр <code>-d</code> просить не перетворювати IP-адреси проміжних вузлів на доменні імена. Це може пришвидшити показ результату, якщо пошук імен затримується.</p>
+    <div class="callout warn"><strong>Чому іноді є зірочки <code>* * *</code>?</strong><p>Деякі маршрутизатори не надсилають потрібні діагностичні відповіді або фільтрують їх. Тому зірочки не доводять, що вузол зламався чи що маршрут обірвався: наступний перехід інколи продовжує відповідати.</p></div>
+    <p>У симуляторі наведено вигаданий навчальний маршрут. IP-адреси з діапазонів <code>192.0.2.0/24</code>, <code>198.51.100.0/24</code> та <code>203.0.113.0/24</code> призначені для прикладів у документації, а не для опису реальної мережі.</p>
+    <div class="lesson-footer"><span class="footer-status">Ми вже бачили IP. Тепер відрізнимо її від MAC.</span><button class="primary-btn" onclick="goTo(6)">Далі: IP та MAC →</button></div>
+  </section>
+
+  <!-- 06 -->
+  <section class="lesson" id="lesson-6">
+    <div class="lesson-head"><div class="lesson-index">06</div><div><h2>IP-адреса та MAC-адреса</h2><p class="lead">Обидві адреси пов'язані з мережею, але відповідають на різні запитання.</p></div></div>
+    <div class="grid-2"><article class="info-card"><div class="mini">Логічна адреса</div><h3>IP-адреса</h3><p>Допомагає мережам визначати, куди доставити пакети даних. IPv4 записується чотирма числами, наприклад <code>192.168.1.24</code>. IPv6 має довший запис із шістнадцяткових груп.</p></article><article class="info-card"><div class="mini">Адреса канального рівня</div><h3>MAC-адреса</h3><p>Ідентифікатор мережевого інтерфейсу в локальній мережі. Типовий запис — шість пар шістнадцяткових символів, наприклад <code>08-00-27-AA-BB-CC</code>.</p></article></div>
+    <h3>Побутова аналогія</h3><p>Уяви доставку посилки. IP-адреса схожа на адресу будинку, яка допомагає доставити посилку до потрібної мережі. MAC-адреса схожа на локальну позначку мережевого інтерфейсу, яку використовують для доставки кадру в межах одного канального сегмента.</p>
+    <div class="callout"><strong>Ключова відмінність.</strong><p>Коли пакет проходить через маршрутизатори, IP-адреса джерела й призначення зазвичай залишаються адресами кінцевих вузлів (за винятком окремих механізмів на кшталт NAT), а MAC-адреси кадру змінюються на кожному локальному канальному переході. MAC не «мандрує» крізь весь Інтернет як єдина адреса маршруту.</p></div>
+    <h3>Порівняй</h3><div class="table-wrap"><table><thead><tr><th>Ознака</th><th>IP</th><th>MAC</th></tr></thead><tbody><tr><td>Для чого?</td><td>Адресація та маршрутизація між мережами</td><td>Доставка кадрів у локальному канальному сегменті</td></tr><tr><td>Приклад</td><td><code>192.168.1.24</code></td><td><code>08-00-27-AA-BB-CC</code></td></tr><tr><td>Чи може змінюватися?</td><td>Так, наприклад при підключенні до іншої мережі</td><td>Заводська адреса зазвичай стала, але ОС може використовувати випадкову/локально призначену MAC</td></tr><tr><td>Де подивитися?</td><td><code>ipconfig</code></td><td><code>ipconfig /all</code></td></tr></tbody></table></div>
+    <div class="callout warn"><strong>Приватність.</strong><p>Не публікуй без потреби скриншоти повного мережевого виводу: у ньому можуть бути назви пристроїв, локальні адреси та інші відомості про мережу. MAC-адреси Wi-Fi також можуть випадково змінюватися для захисту приватності.</p></div>
+    <div class="lesson-footer"><span class="footer-status">Як комп'ютер знаходить адресу за назвою сайту?</span><button class="primary-btn" onclick="goTo(7)">Далі: DNS →</button></div>
+  </section>
+
+  <!-- 07 -->
+  <section class="lesson" id="lesson-7">
+    <div class="lesson-head"><div class="lesson-index">07</div><div><h2>DNS — навіщо потрібна система доменних імен?</h2><p class="lead">DNS допомагає знаходити мережеві адреси за зручними для людей назвами.</p></div></div>
+    <p>Комп'ютери обмінюються даними, використовуючи IP-адреси. Але людям важко запам'ятовувати довгі числові адреси й відстежувати їхні зміни. Набагато зручніше написати назву на кшталт <code>example.com</code>.</p>
+    <div class="callout"><strong>DNS — це розподілена система довідників.</strong><p>Коли ти вводиш доменне ім'я, комп'ютер звертається до DNS-резолвера, щоб дізнатися потрібні записи. Результат може бути збережений у кеші, тому повторний пошук не завжди потребує повного нового звернення.</p></div>
+    <h3>Як це відбувається — спрощено</h3>
+    <div class="steps"><div class="step"><p><strong>Ти вводиш назву сайту.</strong> Наприклад, <code>example.com</code>.</p></div><div class="step"><p><strong>Комп'ютер перевіряє кеш.</strong> Можливо, відповідь уже нещодавно була отримана й ще придатна для використання.</p></div><div class="step"><p><strong>Запит надходить до DNS-резолвера.</strong> Часто його адресу видає налаштування мережі або провайдер; іноді користувач налаштовує інший резолвер.</p></div><div class="step"><p><strong>DNS знаходить потрібний запис.</strong> У загальному випадку система може звертатися до ієрархії DNS-серверів, поки не отримає відповідь.</p></div><div class="step"><p><strong>Комп'ютер отримує результат.</strong> Наприклад, IPv4-адресу (запис A) або IPv6-адресу (запис AAAA), після чого може починатися мережеве з'єднання.</p></div></div>
+    <h3>Чому не користуватися лише IP?</h3><p>Назви зручніше запам'ятовувати, вони можуть представляти сервіси, а адреси серверів можуть змінюватися. DNS відокремлює зрозуміле людині ім'я від поточної мережевої адреси. Це схоже на контакти в телефоні: простіше знайти «Шкільна бібліотека», ніж запам'ятовувати номер телефону.</p>
+    <h3>Які бувають DNS-записи?</h3><div class="table-wrap"><table><thead><tr><th>Тип</th><th>Для чого</th></tr></thead><tbody><tr><td>A</td><td>Пов'язує ім'я з адресою IPv4</td></tr><tr><td>AAAA</td><td>Пов'язує ім'я з адресою IPv6</td></tr><tr><td>CNAME</td><td>Створює псевдонім для іншого доменного імені</td></tr><tr><td>MX</td><td>Вказує поштові сервери домену</td></tr><tr><td>TXT</td><td>Зберігає текстові дані, які можуть використовувати служби домену</td></tr></tbody></table></div>
+    <div class="callout warn"><strong>DNS — не сам сайт.</strong><p>DNS допомагає знайти адресу. Але якщо сайт не відкривається, причина може бути також у з'єднанні, сервері, браузері, сертифікаті або самій вебпрограмі. Знайти IP — лише один крок діагностики.</p></div>
+    <div class="lesson-footer"><span class="footer-status">Остання команда — перевіримо DNS власноруч.</span><button class="primary-btn" onclick="goTo(8)">Далі: nslookup →</button></div>
+  </section>
+
+  <!-- 08 -->
+  <section class="lesson" id="lesson-8">
+    <div class="lesson-head"><div class="lesson-index">08</div><div><h2>nslookup — запит до DNS</h2><p class="lead">Команда допомагає перевірити, які DNS-відповіді повертаються для доменного імені або IP-адреси.</p></div></div>
+    <p>Назва <code>nslookup</code> походить від *name server lookup* — пошук через сервер імен. Це діагностичний інструмент: можна перевірити, чи знаходиться домен, який DNS-сервер відповідає та які записи повертаються.</p>
+    <h3>Найпростіший приклад</h3><div class="command-chips"><button class="chip-btn" onclick="fillCommand('nslookup example.com')">nslookup example.com</button><button class="chip-btn" onclick="fillCommand('nslookup -type=AAAA example.com')">nslookup -type=AAAA example.com</button><button class="chip-btn" onclick="fillCommand('nslookup -type=MX example.com')">nslookup -type=MX example.com</button><button class="chip-btn" onclick="fillCommand('nslookup example.com 1.1.1.1')">nslookup example.com 1.1.1.1</button></div>
+    <div class="two-col"><div class="terminal-card"><div class="window-bar"><span>CMD · DNS lookup</span><span class="window-dots"><i></i><i></i><i></i></span></div><div class="terminal-screen" id="terminal8" role="log" aria-live="polite"><div class="terminal-line dim">DNS-відповіді нижче — навчальні приклади</div><div class="terminal-line">C:\School&gt;</div></div><form class="prompt-form" id="commandForm8"><span class="prompt-label">C:\School&gt;</span><input id="commandInput8" class="command-input" autocomplete="off" spellcheck="false" placeholder="nslookup example.com" aria-label="Команда для симуляції"><button class="run-btn" type="submit">Виконати ↵</button></form><div class="terminal-actions"><button class="secondary-btn" onclick="clearTerminal('terminal8','explainBody8')" type="button">Очистити екран</button><button class="secondary-btn" onclick="resetTerminal('terminal8','explainBody8')" type="button">Скинути приклад</button></div></div><aside class="explain-card"><div class="explain-head">// Аналіз DNS-відповіді</div><div class="explain-body" id="explainBody8"><h3>Що побачимо?</h3><p>DNS Server — який сервер обробив запит. Name/Address — ім'я, яке шукали, та отримана відповідь. Запис залежить від параметра запиту.</p></div></aside></div>
+    <h3>Що означають параметри?</h3><p><code>nslookup example.com</code> запитує інформацію про домен, зазвичай використовуючи налаштований DNS-сервер. Варіант <code>nslookup example.com 1.1.1.1</code> вказує, до якого DNS-сервера адресувати запит. Параметр <code>-type=AAAA</code> просить IPv6-запис, а <code>-type=MX</code> — поштові записи.</p>
+    <div class="callout"><strong>Невелике дослідження.</strong><p>Запусти послідовно A/звичайний запит, AAAA та MX. Порівняй, як змінюється тип інформації. Пам'ятай: тренажер показує заздалегідь підготовлені відповіді; справжній результат залежить від домену та DNS-сервера в момент запиту.</p></div>
+    <div class="quiz" id="finalQuiz"><h3>Перевір себе</h3>
+      <div class="quiz-question"><p>1. Яка команда показує IP-адресу, маску підмережі та шлюз?</p><label class="option"><input type="radio" name="q1" value="a"> <code>dir /s</code></label><label class="option"><input type="radio" name="q1" value="b"> <code>ipconfig</code></label><label class="option"><input type="radio" name="q1" value="c"> <code>color 3</code></label></div>
+      <div class="quiz-question"><p>2. Що перевіряє команда ping?</p><label class="option"><input type="radio" name="q2" value="a"> Чи надходить ICMP-відповідь від вузла</label><label class="option"><input type="radio" name="q2" value="b"> Скільки файлів на диску</label><label class="option"><input type="radio" name="q2" value="c"> Який колір має екран</label></div>
+      <div class="quiz-question"><p>3. Для чого потрібна DNS?</p><label class="option"><input type="radio" name="q3" value="a"> Для перетворення доменних імен на потрібні мережеві записи</label><label class="option"><input type="radio" name="q3" value="b"> Для очищення папок</label><label class="option"><input type="radio" name="q3" value="c"> Для вимірювання яскравості екрана</label></div>
+      <div class="quiz-question"><p>4. Що означають зірочки в tracert?</p><label class="option"><input type="radio" name="q4" value="a"> Комп'ютер точно зламаний</label><label class="option"><input type="radio" name="q4" value="b"> Відповідь від цього переходу не надійшла вчасно</label><label class="option"><input type="radio" name="q4" value="c"> Це завжди означає вірус</label></div>
+      <div class="quiz-question"><p>5. Що є кращою ознакою компетентності адміністратора?</p><label class="option"><input type="radio" name="q5" value="a"> Ефектний зелений екран</label><label class="option"><input type="radio" name="q5" value="b"> Копіювання команд без розуміння</label><label class="option"><input type="radio" name="q5" value="c"> Уміння перевіряти гіпотези, пояснювати дії та берегти дані</label></div>
+      <button class="primary-btn" onclick="checkQuiz()">Перевірити відповіді</button><div class="quiz-feedback" id="quizFeedback" aria-live="polite"></div>
+    </div>
+    <div class="callout"><strong>Вітаємо з проходженням лабораторії!</strong><p>Тепер ти знаєш, що робить мережевий адміністратор, як відкрити командний рядок і для чого потрібні <code>ipconfig</code>, <code>ping</code>, <code>tracert</code> та <code>nslookup</code>. Найважливіша навичка — не просто запускати команди, а розуміти, яке запитання допомагає перевірити кожна з них.</p></div>
+    <div class="lesson-footer"><span class="footer-status">Можеш повернутися до будь-якої теми з меню ліворуч.</span><button class="primary-btn" onclick="goTo(0)">Повернутися на початок ↑</button></div>
+  </section>
+  <section class="info-card" style="margin-top:24px">
+    <div class="mini">Документація для подальшого читання</div>
+    <h3>Офіційні довідники Windows</h3>
+    <p><a href="https://learn.microsoft.com/windows-server/administration/windows-commands/color" target="_blank" rel="noopener">color</a> · <a href="https://learn.microsoft.com/windows-server/administration/windows-commands/dir" target="_blank" rel="noopener">dir</a> · <a href="https://learn.microsoft.com/windows-server/administration/windows-commands/ipconfig" target="_blank" rel="noopener">ipconfig</a> · <a href="https://learn.microsoft.com/windows-server/administration/windows-commands/ping" target="_blank" rel="noopener">ping</a> · <a href="https://learn.microsoft.com/windows-server/administration/windows-commands/tracert" target="_blank" rel="noopener">tracert</a> · <a href="https://learn.microsoft.com/windows-server/administration/windows-commands/nslookup" target="_blank" rel="noopener">nslookup</a></p>
+  </section>
+  <p class="footer-note">Навчальний симулятор. Результати команд умовні й не отримуються з реальної мережі. Не використовуй приклади як доказ стану свого комп'ютера чи мережі.</p>
+</main>
+</div>
+<script>
+const lessons = 9;
+let currentLesson = 0;
+const completed = new Set();
+const activeTerminal = () => document.querySelector('.lesson.active .terminal-screen');
+
+function goTo(index){
+  if(index<0||index>=lessons)return;
+  document.querySelectorAll('.lesson').forEach((el,i)=>el.classList.toggle('active',i===index));
+  document.querySelectorAll('.nav-item').forEach((el,i)=>el.classList.toggle('active',i===index));
+  currentLesson=index;
+  window.scrollTo({top:0,behavior:'smooth'});
+  completed.add(index);
+  updateProgress();
+}
+document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click',()=>goTo(Number(btn.dataset.go))));
+function updateProgress(){
+  const count=completed.size;
+  document.getElementById('progressFill').style.width=(count/lessons*100)+'%';
+  document.getElementById('progressLabel').textContent=count+' / '+lessons+' тем';
+  document.querySelectorAll('.nav-item').forEach((el,i)=>{el.querySelector('.nav-done').textContent=completed.has(i)?'✓':''});
+}
+function fillCommand(command){
+  const lesson=document.querySelector('.lesson.active');
+  let input=lesson.querySelector('.command-input');
+  if(!input){
+    // A command chip in a lesson without its own console opens the common lab.
+    goTo(1); input=document.getElementById('commandInput');
+  }
+  input.value=command; input.focus();
+}
+function addLine(screen,text,opts={}){
+  const div=document.createElement('div');div.className='terminal-line'+(opts.dim?' dim':'');div.textContent=text;
+  if(opts.note){div.dataset.note=opts.note;div.title='Натисни, щоб прочитати коментар';div.addEventListener('click',()=>selectLine(div,opts.note,opts.title||'Пояснення рядка'));}
+  screen.appendChild(div);screen.scrollTop=screen.scrollHeight;return div;
+}
+function selectLine(el,note,title){
+  const screen=el.parentElement;screen.querySelectorAll('.terminal-line').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');
+  const panel=screen.closest('.two-col')?.querySelector('.explain-body');if(!panel)return;
+  panel.innerHTML='';const h=document.createElement('h3');h.textContent=title;const p=document.createElement('p');p.textContent=note;panel.append(h,p);
+}
+function setExplanation(panel,title,body,extra=''){
+  panel.innerHTML='';const h=document.createElement('h3');h.textContent=title;const p=document.createElement('p');p.textContent=body;panel.append(h,p);
+  if(extra){const d=document.createElement('div');d.className='hint';d.textContent=extra;panel.append(d)}
+}
+function writeOutput(screen,panel,command,lines,title,summary,hint='Натисни на будь-який рядок результату, щоб переглянути його окреме пояснення.'){
+  addLine(screen,'C:\\School> '+command,{dim:true});
+  lines.forEach((item)=>addLine(screen,typeof item==='string'?item:item.text,{note:typeof item==='string'?'':item.note,title:typeof item==='string'?'':item.title}));
+  setExplanation(panel,title,summary,hint);
+}
+function runSim(command,screenId,panelId){
+  const screen=document.getElementById(screenId),panel=document.getElementById(panelId);if(!screen||!panel)return;
+  const raw=command.trim();if(!raw)return;
+  const cmd=raw.toLowerCase().replace(/\s+/g,' ');
+  if(cmd==='cls'){screen.innerHTML='';setExplanation(panel,'Екран очищено','Команда cls очищає видимий текст консолі. Вона не видаляє файли й не змінює мережеві налаштування.');return;}
+  if(cmd==='help'){
+    writeOutput(screen,panel,raw,[
+      {text:'Доступні навчальні команди:',note:'У цій лабораторії реалізовано лише безпечні приклади для навчання.'},
+      {text:'  ipconfig       — показати мережеві параметри',note:'Відображає IP-адреси, маску та шлюз для мережевих адаптерів.'},
+      {text:'  ping <вузол>   — перевірити ICMP-відповідь',note:'Надсилає тестові Echo Request і чекає на Echo Reply.'},
+      {text:'  tracert <вузол>— показати переходи маршруту',note:'Поступово збільшує TTL, щоб визначити проміжні мережеві вузли.'},
+      {text:'  nslookup <ім’я>— зробити DNS-запит',note:'Перевіряє відповіді DNS для доменного імені.'},
+      {text:'  color <код>    — змінити колір тексту/тла',note:'У справжньому CMD color змінює кольори консолі; миготіння не вмикає.'},
+      {text:'  dir /s         — показати папки та вкладені файли',note:'Переглядає поточну папку та її підпапки.'},
+      {text:'  cls            — очистити екран',note:'Прибирає попередній вивід з видимої області консолі.'}
+    ],'Довідка симулятора','Це перелік команд, які розуміє саме наш тренажер. Справжній CMD має набагато більше команд.');return;
+  }
+  if(cmd==='whoami'){
+    writeOutput(screen,panel,raw,[{text:'school-lab\\student',note:'Приклад імені поточного користувача навчальної системи. whoami у Windows показує обліковий запис, від імені якого працює процес.'}],'whoami — поточний користувач','Команда відповідає на запитання: «Під яким обліковим записом зараз працює командний рядок?»');return;
+  }
+  if(cmd==='cd'){
+    writeOutput(screen,panel,raw,[{text:'C:\\School',note:'У цій моделі поточна папка — C:\\School. У справжньому CMD команда cd без параметрів показує поточний каталог.'}],'cd — поточна папка','Поточна папка — місце, відносно якого команди на кшталт dir шукають файли.');return;
+  }
+  if(cmd==='dir'||cmd==='dir /s'){
+    const recursive=cmd==='dir /s';
+    const lines=recursive?[
+      {text:' Том у пристрої C не має мітки.',note:'Службовий рядок про назву тому. Це зразок, а не дані твого диска.'},
+      {text:' Каталог C:\\School',note:'Показано шлях папки, вміст якої переглядаємо.'},
+      {text:'<DIR>          Informatics',note:'Позначка <DIR> означає папку, а не звичайний файл.'},
+      {text:'<DIR>          Projects',note:'Ще одна папка всередині C:\\School.'},
+      {text:'         4 096  lesson.txt',note:'Звичайний файл lesson.txt розміром 4096 байтів у навчальному прикладі.'},
+      {text:' Каталог C:\\School\\Informatics',note:'dir /s переходить до вкладеної папки й також показує її вміст.'},
+      {text:'        12 288  network-basics.pdf',note:'Назва й розмір умовного навчального файла.'},
+      {text:'         2 048  commands.txt',note:'Ще один умовний файл у вкладеному каталозі.'},
+      {text:' Каталог C:\\School\\Projects',note:'Команда продовжує перегляд інших підпапок.'},
+      {text:'         8 192  diagram.png',note:'Умовний файл зображення.'},
+      {text:'               4 файл(ів)       26 624 байт',note:'Підсумок кількості й загального розміру файлів, що потрапили до списку.'},
+      {text:'               3 папок   вільно місця: (навчальні дані)',note:'Підсумкова інформація в реальному CMD залежить від структури диска.'}
+    ]:[{text:' Каталог C:\\School',note:'Заголовок показує, для якої папки формується список.'},{text:'<DIR>          Informatics',note:'Папка Informatics.'},{text:'<DIR>          Projects',note:'Папка Projects.'},{text:'         4 096  lesson.txt',note:'Файл lesson.txt і його розмір у байтах.'}];
+    writeOutput(screen,panel,raw,lines,recursive?'dir /s — рекурсивний список':'dir — список папки',recursive?'Параметр /s додає перегляд усіх вкладених папок. Якщо папок багато, вивід може бути дуже довгим. Команда не змінює файли — вона показує список.':'Без /s показано вміст лише поточної папки.');return;
+  }
+  if(cmd.startsWith('color ')){
+    const code=cmd.split(' ')[1]||'';const valid=/^[0-9a-f]{1,2}$/i.test(code)&&!(code.length===2&&code[0]===code[1]);
+    if(!valid){writeOutput(screen,panel,raw,[{text:'Неприпустимий атрибут кольору в навчальному прикладі.',note:'У CMD використовуються шістнадцяткові цифри 0–9 та A–F. Два однакові символи не утворюють коректну пару кольорів.'}],'Помилка параметра color','Спробуй, наприклад, color 3 або color 0A.');return;}
+    let message='';
+    if(code==='3'){screen.classList.add('aqua');if(screenId==='terminal2')screen.classList.add('crt');else screen.classList.remove('crt');message='Код 3 задав бірюзовий (aqua) колір тексту; тло залишилося стандартним. У цій вправі тренажер додатково вмикає декоративний CRT-ефект, але справжня команда не вмикає миготіння.';}
+    else if(code==='0a'||code==='0A'){screen.classList.remove('aqua');screen.classList.add('crt');message='Пара 0A: чорне тло (0) і світло-зелений текст (A). У симуляторі додано декоративне CRT-мерехтіння, якого команда сама не створює.';}
+    else {screen.classList.remove('aqua');message='Код кольору прийнято. У CMD коди від 0 до F задають кольори консолі; для двох цифр перша задає колір тла, друга — тексту.';}
+    writeOutput(screen,panel,raw,[{text:'Колір консолі змінено (візуальна симуляція).',note:message}],'color — колір консолі',message,'Важливо: CRT-ефект у цьому вікні створено стилями сторінки, а не командою Windows.');return;
+  }
+  if(cmd==='ipconfig'||cmd==='ipconfig /all'){
+    const full=cmd.endsWith('/all');
+    const lines=[
+      {text:'Адаптер бездротової локальної мережі Wi-Fi:',note:'Назва мережевого адаптера. На реальному ПК назва може бути Wi-Fi, Ethernet або назвою виробника.'},
+      {text:'   IPv4-адреса . . . . . . . . . : 192.168.1.24',note:'IP-адреса цього адаптера в умовній локальній мережі.'},
+      {text:'   Маска підмережі . . . . . . : 255.255.255.0',note:'Маска допомагає комп’ютеру визначити, які адреси належать його локальній підмережі.'},
+      {text:'   Основний шлюз . . . . . . . : 192.168.1.1',note:'Зазвичай це адреса маршрутизатора, до якого комп’ютер відправляє пакети для інших мереж.'}
+    ];
+    if(full)lines.unshift({text:'   Фізична адреса . . . . . . . : 08-00-27-AA-BB-CC',note:'MAC-адреса інтерфейсу. Це вигадане навчальне значення, не справжня адреса адаптера.'},{text:'   DHCP увімкнено . . . . . . . : Так',note:'DHCP — механізм автоматичного отримання мережевих параметрів.'});
+    if(full)lines.push({text:'   DNS-сервери . . . . . . . . . : 192.168.1.1',note:'Адреса DNS-сервера, до якого цей комп’ютер може надсилати запити імен.'});
+    writeOutput(screen,panel,raw,lines,full?'ipconfig /all — докладні параметри':'ipconfig — основні параметри',full?'Варіант /all показує значно більше відомостей, зокрема MAC-адресу, DHCP і DNS-сервери.':'Команда показує IPv4/IPv6-адреси, маску та шлюз для мережевих адаптерів.');return;
+  }
+  if(cmd.startsWith('ping ')){
+    const host=raw.slice(5).trim();let lines=[],summary='';
+    if(host.includes('no-such-host.invalid')||host==='unknown.invalid'){
+      lines=[{text:'Не вдалося знайти вузол '+host+'. Перевірте ім’я та повторіть спробу.',note:'Ім’я не вдалося перетворити на адресу. Причина може бути в неправильному доменному імені або DNS.'}];summary='Симуляція не знайшла доменне ім’я. Це приклад проблеми розв’язання імені, а не доказ відсутності Інтернету.';
+    }else if(host==='192.168.1.1'){
+      lines=[{text:'Обмін пакетами з 192.168.1.1 з 32 байтами даних:',note:'Початок тесту до адреси, яка в нашому прикладі є локальним шлюзом.'},{text:'Відповідь від 192.168.1.1: число байт=32 час=2мс TTL=64',note:'Отримано Echo Reply. Час 2 мс — умовне навчальне значення, не вимірювання справжньої мережі.'},{text:'Відповідь від 192.168.1.1: число байт=32 час=3мс TTL=64',note:'Ще одна відповідь. Різний час може бути наслідком завантаження або коливань затримки.'},{text:'Відповідь від 192.168.1.1: число байт=32 час=2мс TTL=64',note:'Третя умовна відповідь.'},{text:'Відповідь від 192.168.1.1: число байт=32 час=2мс TTL=64',note:'Четверта умовна відповідь.'},{text:'Статистика Ping: надіслано = 4, отримано = 4, втрачено = 0 (0% втрат)',note:'У цьому прикладі всі чотири відповіді прийшли. Реальний результат може бути іншим.'}];summary='Вузол відповів на всі чотири тестові запити. Це свідчить про мережеву досяжність у момент тесту, але не гарантує роботу всіх служб.';
+    }else{
+      lines=[{text:'Обмін пакетами з '+host+' [203.0.113.10] з 32 байтами даних:',note:'Для цього навчального варіанта використано документаційну адресу 203.0.113.10. Вона не є реальною адресою сервера.'},{text:'Відповідь: число байт=32 час=24мс TTL=54',note:'Умовна відповідь. Час вказаний у мілісекундах і демонструє формат виводу.'},{text:'Відповідь: число байт=32 час=26мс TTL=54',note:'Друга умовна відповідь; затримка трохи інша.'},{text:'Відповідь: число байт=32 час=23мс TTL=54',note:'Третя умовна відповідь.'},{text:'Відповідь: число байт=32 час=25мс TTL=54',note:'Четверта умовна відповідь.'},{text:'Статистика Ping: надіслано = 4, отримано = 4, втрачено = 0 (0% втрат)',note:'Підсумок тесту. Це демонстраційні числа, а не реальний мережевий вимір.'}];summary='У симуляції вузол відповів на запити. Зверни увагу на час у мілісекундах і статистику втрат. У реальній мережі відповідь може бути повільнішою, відсутньою або заблокованою.';
+    }
+    writeOutput(screen,panel,raw,lines,'ping — перевірка досяжності',summary,'Усі результати ping тут штучно сформовані для навчання.');return;
+  }
+  if(cmd.startsWith('tracert ')){
+    const lines=[
+      {text:'Трасування маршруту до 203.0.113.10 з максимальною кількістю переходів 30:',note:'Початок трасування до умовної адреси з документаційного діапазону.'},
+      {text:'  1     2 ms     1 ms     2 ms  192.168.1.1',note:'Перший перехід — локальний маршрутизатор. Три значення часу відповідають трьом пробним вимірюванням.'},
+      {text:'  2     8 ms     9 ms     8 ms  192.0.2.1',note:'Другий умовний вузол на шляху. Адреса з діапазону для прикладів у документації.'},
+      {text:'  3     *        *        *     Час очікування відповіді минув.',note:'Цей маршрутизатор не надіслав діагностичної відповіді вчасно. Це не доводить, що він вимкнений.'},
+      {text:'  4    18 ms    17 ms    19 ms  198.51.100.14',note:'Наступний вузол відповідає. Отже, попередні зірочки не обов’язково означали обрив маршруту.'},
+      {text:'  5    24 ms    25 ms    23 ms  203.0.113.10',note:'Умовна кінцева адреса досягнута в навчальному прикладі.'},
+      {text:'Трасування завершено.',note:'Підсумок: симуляція показала п’ять переходів до адресата.'}
+    ];
+    writeOutput(screen,panel,raw,lines,'tracert — шлях пакетів','Кожен рядок — черговий перехід. Зірочки означають лише відсутність відповіді в заданий час. Наступний вузол усе одно може відповідати.','Цей маршрут умовний, адреси та часи вигадані для пояснення.');return;
+  }
+  if(cmd.startsWith('nslookup')){
+    const parts=raw.split(/\s+/);const typeArg=parts.find(x=>x.toLowerCase().startsWith('-type='));const type=typeArg?typeArg.split('=')[1].toUpperCase():'A';const host=parts.find((x,i)=>i>0&&!x.startsWith('-')&&!/^\d+\.\d+\.\d+\.\d+$/.test(x))||'example.com';const server=parts.find(x=>/^\d+\.\d+\.\d+\.\d+$/.test(x))||'192.168.1.1';
+    let answer='93.184.216.34';if(type==='AAAA')answer='2001:db8::10';if(type==='MX')answer='0 . (mail exchanger example.com)';if(type==='CNAME')answer='example-cdn.invalid';
+    const lines=[{text:'Сервер:  dns.school-lab.local',note:'Умовна назва DNS-резолвера, який обробляє запит.'},{text:'Address:  '+server, note:'Адреса DNS-сервера. Якщо адресу вказано в команді, запит спрямовується саме до нього; інакше використовується налаштований сервер (у симуляції — 192.168.1.1).'}];
+    if(type==='MX')lines.push({text:'example.com   MX preference = 0, mail exchanger = .',note:'MX-запит просить поштові записи. Це навчальний умовний приклад.'});
+    else lines.push({text:'Неавторитетна відповідь:',note:'Так називають відповідь, отриману від сервера, який не є авторитетним джерелом саме для цієї зони. Він міг отримати її через інші DNS-сервери або кеш.'},{text:'Ім’я:    '+host,note:'Доменне ім’я, яке запитували.'},{text:(type==='AAAA'?'Address IPv6: ':'Address: ')+answer,note:'Результат умовної DNS-відповіді типу '+type+'. Для A повертається IPv4, для AAAA — IPv6.'});
+    writeOutput(screen,panel,raw,lines,'nslookup — відповідь DNS','Команда показує, який DNS-сервер використано та який запис повернувся. Параметр -type дозволяє запитувати різні типи записів.','Відповіді тут демонстраційні. 2001:db8::/32 — спеціальний діапазон для прикладів IPv6 у документації.');return;
+  }
+  if(cmd==='exit'){
+    writeOutput(screen,panel,raw,[{text:'У симуляторі консоль залишається відкритою.',note:'У справжньому CMD команда exit завершує поточний сеанс командного інтерпретатора.'}],'exit — завершення сеансу','Для зручності навчання симулятор не закривається.');return;
+  }
+  writeOutput(screen,panel,raw,[{text:'Команда не підтримується цією навчальною консоллю.',note:'Тренажер реалізує лише перелічені команди й не передає введений текст операційній системі.'},{text:'Введи help, щоб побачити доступні команди.',note:'Довідка містить команди, для яких підготовлено навчальні приклади.'}],'Невідома команда','Перевір написання або введи help. Це обмеження симулятора, а не повідомлення справжнього Windows.');
+}
+function clearTerminal(screenId='terminal',panelId='explainBody'){
+  const screen=document.getElementById(screenId);if(screen)screen.innerHTML='';const panel=document.getElementById(panelId);if(panel)setExplanation(panel,'Екран очищено','Можеш вводити наступну команду.');
+}
+function resetTerminal(screenId='terminal',panelId='explainBody'){
+  const screen=document.getElementById(screenId);if(screen){screen.innerHTML='';screen.classList.remove('aqua','crt');addLine(screen,'Навчальна симуляція Windows CMD',{dim:true});addLine(screen,'C:\\School>');}
+  const panel=document.getElementById(panelId);if(panel)setExplanation(panel,'Очікую на команду','Введи команду або скористайся кнопками-прикладами.');
+}
+const forms=[
+  ['commandForm','commandInput','terminal','explainBody'],
+  ['commandForm2','commandInput2','terminal2','explainBody2'],
+  ['commandForm3','commandInput3','terminal3','explainBody3'],
+  ['commandForm4','commandInput4','terminal4','explainBody4'],
+  ['commandForm5','commandInput5','terminal5','explainBody5'],
+  ['commandForm8','commandInput8','terminal8','explainBody8']
+];
+forms.forEach(([formId,inputId,screenId,panelId])=>{
+  document.getElementById(formId)?.addEventListener('submit',e=>{
+    e.preventDefault();const input=document.getElementById(inputId);runSim(input.value,screenId,panelId);input.value='';input.focus();
+  });
+});
+
+function runColorDirExercise(){
+  const screenId='terminal2',panelId='explainBody2';
+  runSim('color 3',screenId,panelId);
+  runSim('dir /s',screenId,panelId);
+  setExplanation(document.getElementById(panelId),'Вправа виконана: color 3 → dir /s','Спочатку консоль змінила колір тексту на бірюзовий (aqua), а симулятор додав стилізоване CRT-мерехтіння. Потім dir /s показав навчальний список файлів і підпапок. У справжньому CMD color 3 не створює миготіння; для зеленого тексту на чорному тлі спробуй color 0A.','Головне — розуміти різницю між справжньою дією команди та декоративним ефектом інтерфейсу.');
+}
+function checkQuiz(){
+  const key={q1:'b',q2:'a',q3:'a',q4:'b',q5:'c'};let score=0,answered=0;
+  for(const [name,answer] of Object.entries(key)){const chosen=document.querySelector('input[name="'+name+'"]:checked');if(chosen){answered++;if(chosen.value===answer)score++;}}
+  const out=document.getElementById('quizFeedback');
+  if(answered<5){out.textContent='Відповідай на всі 5 запитань. Зараз заповнено: '+answered+'/5.';out.style.color='var(--amber)';return;}
+  out.textContent='Результат: '+score+' з 5 правильних відповідей.'+(score===5?' Чудово! Ти уважно пройшов лабораторію.':score>=3?' Гарний результат. Переглянь теми, де були сумніви.':' Повтори пояснення й спробуй ще раз.');out.style.color=score>=4?'var(--green)':'var(--amber)';
+}
+</script>
+</body>
+</html>
