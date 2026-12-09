@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Практична робота — пошук файлу в CMD</title>
+<style>
+:root {
+  --bg: #0b1018;
+  --panel: #111a26;
+  --panel2: #172333;
+  --line: #27384b;
+  --text: #e8eef6;
+  --muted: #91a2b6;
+  --green: #78e2a0;
+  --cyan: #78c7ee;
+  --yellow: #f4d27a;
+  --red: #ff8585;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  background: radial-gradient(ellipse at 15% 0%, #15283a 0, transparent 38%), var(--bg);
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+button, input { font: inherit; }
+.shell { width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: 26px 0 32px; }
+.topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:25px; }
+.brand { display:flex; align-items:center; gap:12px; }
+.brand-mark { width:42px; height:42px; display:grid; place-items:center; border:1px solid #37536b; border-radius:12px; color:var(--green); background:#112332; font:700 22px Consolas,monospace; }
+.brand-name { font-weight:800; letter-spacing:.11em; font-size:14px; }
+.brand-sub { color:var(--muted); font-size:11px; letter-spacing:.13em; margin-top:3px; }
+.top-status { color:var(--green); border:1px solid #285640; background:#10271e; border-radius:999px; padding:7px 12px; font:700 11px Consolas,monospace; letter-spacing:.07em; }
+.hero { display:flex; justify-content:space-between; align-items:flex-end; gap:24px; margin-bottom:22px; }
+.kicker { color:var(--cyan); font:700 11px Consolas,monospace; letter-spacing:.16em; text-transform:uppercase; margin-bottom:9px; }
+h1 { margin:0; font-size:clamp(25px,4vw,38px); line-height:1.12; letter-spacing:-.035em; }
+.subtitle { color:var(--muted); max-width:720px; line-height:1.55; margin:10px 0 0; font-size:14px; }
+.new-btn { flex:0 0 auto; border:1px solid #39754f; background:#163a29; color:#b9f3cb; border-radius:10px; padding:12px 16px; cursor:pointer; font-weight:700; transition:.18s ease; }
+.new-btn:hover { background:#1c4a33; transform:translateY(-1px); }
+.layout { display:grid; grid-template-columns:minmax(0,1fr) 290px; gap:18px; align-items:start; }
+.console-card, .side-card { border:1px solid var(--line); border-radius:16px; background:linear-gradient(180deg,rgba(21,33,48,.98),rgba(14,23,34,.98)); box-shadow:0 18px 50px #0003; overflow:hidden; }
+.console-head { display:flex; justify-content:space-between; align-items:center; padding:13px 16px; border-bottom:1px solid var(--line); background:#111c29; }
+.window-controls { display:flex; gap:6px; align-items:center; }
+.dot { width:9px; height:9px; border-radius:50%; background:#526477; }
+.dot:first-child { background:#f07878; } .dot:nth-child(2) { background:#e9c46b; } .dot:nth-child(3) { background:#72c991; }
+.console-title { color:#a9bacb; font:600 11px Consolas,monospace; letter-spacing:.08em; }
+.sim-tag { color:var(--green); font:700 10px Consolas,monospace; letter-spacing:.08em; }
+.terminal { background:#080d13; padding:19px 20px 14px; }
+.output { height:390px; overflow-y:auto; padding-right:8px; color:#dce7f1; font:14px/1.55 Consolas,"Courier New",monospace; white-space:pre-wrap; overflow-wrap:anywhere; scrollbar-color:#34495d #0c131c; }
+.line { min-height:1.5em; white-space:pre-wrap; }
+.line.dim { color:#8296aa; }
+.line.good { color:var(--green); }
+.line.bad { color:var(--red); }
+.line.info { color:var(--cyan); }
+.line.warn { color:var(--yellow); }
+.line.command { color:#f0f5fb; }
+.line .prompt { color:var(--green); }
+.input-wrap { display:flex; align-items:center; gap:9px; border-top:1px solid #233141; margin-top:12px; padding-top:13px; }
+.prompt-label { flex:0 0 auto; color:var(--green); font:13px Consolas,monospace; }
+#commandInput { min-width:0; flex:1; border:0; outline:0; color:#fff; background:transparent; font:14px Consolas,"Courier New",monospace; caret-color:var(--green); }
+#commandInput::placeholder { color:#5b6b7c; }
+.run-hint { color:#607184; font:10px Consolas,monospace; white-space:nowrap; }
+.terminal-foot { display:flex; justify-content:space-between; gap:10px; padding:10px 16px; color:#7f92a6; border-top:1px solid #1e2a38; background:#0c141e; font:11px Consolas,monospace; }
+.shortcut-row { display:flex; flex-wrap:wrap; gap:7px; padding:12px 16px; border-top:1px solid var(--line); }
+.shortcut { color:#b6c6d5; border:1px solid #314358; background:#172434; border-radius:7px; padding:6px 10px; cursor:pointer; font:12px Consolas,monospace; }
+.shortcut:hover { border-color:#6594b4; color:#fff; }
+.side-card { padding:19px; margin-bottom:14px; }
+.side-title { color:#a8bdd0; font:700 11px Consolas,monospace; letter-spacing:.13em; margin:0 0 13px; }
+.task-number { color:var(--cyan); font:700 11px Consolas,monospace; margin-bottom:8px; }
+.task-main { font-size:18px; line-height:1.35; font-weight:750; margin:0 0 9px; }
+.task-text { color:#a6b5c5; font-size:13px; line-height:1.55; margin:0; }
+.target-file { display:inline-block; margin:11px 0 2px; padding:7px 10px; border:1px solid #3a5d75; border-radius:7px; color:#c8ecff; background:#102438; font:700 14px Consolas,monospace; }
+.rule { height:1px; background:var(--line); margin:15px 0; }
+.cmd-list { display:grid; gap:11px; }
+.cmd-item { display:grid; grid-template-columns:86px 1fr; gap:9px; align-items:start; font-size:12px; }
+.cmd-item code { color:var(--green); font:12px Consolas,monospace; }
+.cmd-item span { color:#9aabbd; line-height:1.45; }
+.note { color:#7f93a8; font-size:11px; line-height:1.5; margin:13px 0 0; }
+.stats { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+.stat { background:#0e1925; border:1px solid #25374a; border-radius:9px; padding:10px; }
+.stat-value { color:var(--green); font:700 20px Consolas,monospace; }
+.stat-label { color:#8295a9; font-size:10px; margin-top:3px; }
+.path-box { color:#c9d9e8; background:#0b141e; border:1px solid #26384a; border-radius:8px; padding:9px 10px; font:11px/1.4 Consolas,monospace; overflow-wrap:anywhere; }
+.footer-note { text-align:center; color:#63768b; font-size:11px; margin-top:20px; }
+.success-block { margin:14px 0 5px; padding:15px; border:1px solid #2c6545; background:linear-gradient(135deg,#0c2018,#101e1a); border-radius:10px; color:#baf1ca; }
+.success-title { color:#83e7a1; font-weight:800; letter-spacing:.06em; margin-bottom:8px; }
+.ascii-mask { color:#a8f0bd; font:12px/1.2 Consolas,"Courier New",monospace; white-space:pre; overflow-x:auto; margin:12px 0; }
+@media (max-width:850px) { .layout { grid-template-columns:1fr; } .side-column { display:grid; grid-template-columns:1fr 1fr; gap:14px; } .side-card { margin:0; } }
+@media (max-width:590px) { .shell { width:calc(100% - 20px); padding-top:16px; } .hero { align-items:flex-start; flex-direction:column; } .new-btn { width:100%; } .topbar { margin-bottom:20px; } .side-column { display:grid; grid-template-columns:1fr; } .output { height:350px; font-size:12px; } .terminal { padding:14px 12px 12px; } .terminal-foot { font-size:10px; } .run-hint { display:none; } .prompt-label { font-size:11px; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">&gt;_</div>
+      <div><div class="brand-name">CMD LAB</div><div class="brand-sub">ПРАКТИЧНА РОБОТА · WINDOWS CONSOLE</div></div>
+    </div>
+    <div class="top-status">● ВІРТУАЛЬНЕ СЕРЕДОВИЩЕ</div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <div class="kicker">Місія 01 / навігація файловою системою</div>
+      <h1>Знайди та запусти файл</h1>
+      <p class="subtitle">Працюй як у командному рядку Windows: переглядай вміст папок, переходь між ними командою <b>cd</b> та знайди потрібний виконуваний файл.</p>
+    </div>
+    <button class="new-btn" id="newChallenge">↻ Нова спроба</button>
+  </section>
+
+  <main class="layout">
+    <section class="console-card">
+      <div class="console-head">
+        <div class="window-controls"><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+        <div class="console-title">C:\WINDOWS\system32\cmd.exe</div>
+        <div class="sim-tag">SIMULATION</div>
+      </div>
+      <div class="terminal">
+        <div class="output" id="output" role="log" aria-live="polite"></div>
+        <div class="input-wrap">
+          <span class="prompt-label" id="promptLabel">C:\Users\Student&gt;</span>
+          <input id="commandInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Введи команду..." aria-label="Команда CMD">
+          <span class="run-hint">ENTER ↵</span>
+        </div>
+      </div>
+      <div class="terminal-foot">
+        <span id="commandCount">КОМАНД: 0</span>
+        <span id="moveCount">ПЕРЕХОДІВ CD: 0</span>
+        <span>ЛОКАЛЬНА СИМУЛЯЦІЯ</span>
+      </div>
+      <div class="shortcut-row">
+        <button class="shortcut" data-command="dir">dir</button>
+        <button class="shortcut" data-command="tree">tree</button>
+        <button class="shortcut" data-command="cd ..">cd ..</button>
+        <button class="shortcut" data-command="help">help</button>
+        <button class="shortcut" data-command="cls">cls</button>
+      </div>
+    </section>
+
+    <aside class="side-column">
+      <section class="side-card">
+        <div class="task-number">ЗАВДАННЯ · 01</div>
+        <h2 class="task-main">Відшукай потрібний файл</h2>
+        <p class="task-text">У дереві папок заховано один важливий файл. Знайди папку, у якій він лежить, і запусти його командою.</p>
+        <div class="target-file">target.exe</div>
+        <div class="rule"></div>
+        <div class="side-title">УМОВИ ВИКОНАННЯ</div>
+        <p class="task-text">Починай із поточної папки. Для огляду використовуй <b>dir</b>, для переходу — <b>cd</b>. Команда <b>tree</b> показує структуру папок, але не показує файли.</p>
+        <p class="note">Завдання зараховується лише після запуску target.exe саме з каталогу, у якому він знаходиться.</p>
+      </section>
+
+      <section class="side-card">
+        <div class="side-title">ШПАРГАЛКА КОМАНД</div>
+        <div class="cmd-list">
+          <div class="cmd-item"><code>dir</code><span>Показати папки й файли тут.</span></div>
+          <div class="cmd-item"><code>cd назва</code><span>Перейти у вкладену папку.</span></div>
+          <div class="cmd-item"><code>cd ..</code><span>Повернутися на рівень вище.</span></div>
+          <div class="cmd-item"><code>cd \</code><span>Перейти до кореня диска C:.</span></div>
+          <div class="cmd-item"><code>tree</code><span>Показати дерево папок.</span></div>
+          <div class="cmd-item"><code>cls</code><span>Очистити екран консолі.</span></div>
+        </div>
+        <p class="note">Команди можна вводити великими або малими літерами. Назви папок уводь так, як їх показує dir.</p>
+      </section>
+
+      <section class="side-card">
+        <div class="side-title">СТАТИСТИКА СПРОБИ</div>
+        <div class="stats">
+          <div class="stat"><div class="stat-value" id="statCommands">0</div><div class="stat-label">Виконано команд</div></div>
+          <div class="stat"><div class="stat-value" id="statMoves">0</div><div class="stat-label">Переходів cd</div></div>
+        </div>
+        <div class="rule"></div>
+        <div class="side-title">ПОТОЧНЕ РОЗТАШУВАННЯ</div>
+        <div class="path-box" id="currentPath">C:\Users\Student</div>
+      </section>
+    </aside>
+  </main>
+  <div class="footer-note">Усі команди виконуються лише в цій сторінці. Справжні файли та налаштування Windows не змінюються.</div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const output = document.getElementById("output");
+  const input = document.getElementById("commandInput");
+  const promptLabel = document.getElementById("promptLabel");
+  const commandCount = document.getElementById("commandCount");
+  const moveCount = document.getElementById("moveCount");
+  const statCommands = document.getElementById("statCommands");
+  const statMoves = document.getElementById("statMoves");
+  const currentPathBox = document.getElementById("currentPath");
+
+  const folderNames = [
+    "Documents", "Downloads", "Desktop", "Pictures", "Projects", "Projects_old",
+    "Archive", "Archive_2024", "Backup", "Backups", "Data", "Data_old",
+    "Drivers", "Install", "Installers", "Logs", "Media", "Office",
+    "Reports", "School", "System", "Temp", "Tools", "Work", "Work_old",
+    "Games", "Utilities", "Web", "WebFiles", "Source", "Source_old",
+    "Packages", "Shared", "Transfer", "Materials", "Courses", "Storage"
+  ];
+  const fileNames = ["readme.txt", "notes.txt", "report.docx", "budget.xlsx", "photo.jpg", "data.csv", "backup.zip", "manual.pdf", "list.txt", "diagram.png"];
+  const driveRoot = { name: "C:", parent: null, children: [], files: [] };
+  let startFolder = null;
+  let current = null;
+  let targetFolder = null;
+  let commandTotal = 0;
+  let moveTotal = 0;
+  let finished = false;
+  let history = [];
+  let historyIndex = 0;
+  let lastLayoutSignature = "";
+
+  function randomInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+  function choose(items) { return items[randomInt(0, items.length - 1)]; }
+  function shuffle(items) {
+    const copy = items.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = randomInt(0, i);
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+  function makeFolder(name, parent) {
+    const folder = { name, parent, children: [], files: [] };
+    if (parent) parent.children.push(folder);
+    return folder;
+  }
+  function uniqueFolderName(parent) {
+    const used = new Set(parent.children.map(folder => folder.name.toLowerCase()));
+    const choices = shuffle(folderNames.filter(name => !used.has(name.toLowerCase())));
+    return choices[0] || ("Folder" + randomInt(10, 99));
+  }
+  function addRandomFiles(folder, count) {
+    const pool = shuffle(fileNames);
+    folder.files.push(...pool.slice(0, count));
+  }
+  function buildTree() {
+    driveRoot.children = [];
+    driveRoot.files = [];
+    const users = makeFolder("Users", driveRoot);
+    startFolder = makeFolder("Student", users);
+    startFolder.files.push("welcome.txt", "task.txt");
+
+    // Три основні гілки, у кожній — кілька рівнів підпапок.
+    const topFolders = shuffle(folderNames).slice(0, 3);
+    const depthThree = [];
+    topFolders.forEach(topName => {
+      const top = makeFolder(topName, startFolder);
+      addRandomFiles(top, randomInt(0, 2));
+      const secondCount = randomInt(2, 3);
+      for (let i = 0; i < secondCount; i++) {
+        const second = makeFolder(uniqueFolderName(top), top);
+        addRandomFiles(second, randomInt(0, 2));
+        const thirdCount = randomInt(1, 2);
+        for (let j = 0; j < thirdCount; j++) {
+          const third = makeFolder(uniqueFolderName(second), second);
+          addRandomFiles(third, randomInt(0, 2));
+          depthThree.push(third);
+        }
+      }
+    });
+
+    // У частині спроб з'являється ще один, четвертий рівень.
+    if (Math.random() < 0.55) {
+      const parent = choose(depthThree);
+      const fourth = makeFolder(uniqueFolderName(parent), parent);
+      addRandomFiles(fourth, randomInt(0, 2));
+      depthThree.push(fourth);
+    }
+
+    targetFolder = choose(depthThree);
+    targetFolder.files.push("target.exe");
+
+    // Один сторонній .exe відволікає увагу, але не є правильною відповіддю.
+    const decoys = depthThree.filter(folder => folder !== targetFolder);
+    if (decoys.length) choose(decoys).files.push("setup.exe");
+
+    // Уникаємо повністю однакового дерева у двох послідовних спробах.
+    const signature = getPath(targetFolder) + "|" + startFolder.children.map(f => f.name).join(",");
+    if (signature === lastLayoutSignature) {
+      const another = depthThree.find(folder => folder !== targetFolder);
+      if (another) {
+        targetFolder.files = targetFolder.files.filter(file => file !== "target.exe");
+        targetFolder = another;
+        targetFolder.files.push("target.exe");
+      }
+    }
+    lastLayoutSignature = getPath(targetFolder) + "|" + startFolder.children.map(f => f.name).join(",");
+  }
+
+  function getPath(folder) {
+    const parts = [];
+    let node = folder;
+    while (node && node !== driveRoot) { parts.unshift(node.name); node = node.parent; }
+    return "C:\\" + parts.join("\\");
+  }
+  function updateStatus() {
+    const path = getPath(current);
+    promptLabel.textContent = path + ">";
+    currentPathBox.textContent = path;
+    commandCount.textContent = "КОМАНД: " + commandTotal;
+    moveCount.textContent = "ПЕРЕХОДІВ CD: " + moveTotal;
+    statCommands.textContent = commandTotal;
+    statMoves.textContent = moveTotal;
+  }
+  function writeLine(text, type) {
+    const line = document.createElement("div");
+    line.className = "line" + (type ? " " + type : "");
+    line.textContent = text;
+    output.appendChild(line);
+    output.scrollTop = output.scrollHeight;
+  }
+  function writeCommand(command) {
+    const line = document.createElement("div");
+    line.className = "line command";
+    const prompt = document.createElement("span");
+    prompt.className = "prompt";
+    prompt.textContent = getPath(current) + ">";
+    line.appendChild(prompt);
+    line.appendChild(document.createTextNode(command));
+    output.appendChild(line);
+    output.scrollTop = output.scrollHeight;
+  }
+  function welcome() {
+    writeLine("Microsoft Windows [Version 10.0.19045.0000]", "dim");
+    writeLine("(c) Microsoft Corporation. Усі права захищено.", "dim");
+    writeLine("");
+    writeLine("Практична робота: знайди файл target.exe та запусти його.", "info");
+    writeLine("Почни з команди dir. Для довідки введи help.", "dim");
+    writeLine("");
+  }
+  function listDirectory() {
+    const path = getPath(current);
+    writeLine("Вміст папки " + path, "info");
+    writeLine("");
+    writeLine("[DIR]  .");
+    if (current.parent) writeLine("[DIR]  ..");
+    current.children.forEach(folder => writeLine("[DIR]  " + folder.name));
+    current.files.forEach(file => writeLine("       " + file, file === "target.exe" ? "good" : ""));
+    writeLine("");
+    writeLine("Папок: " + current.children.length + "    Файлів: " + current.files.length, "dim");
+  }
+  function treeText(folder, prefix) {
+    let lines = [];
+    folder.children.forEach((child, index) => {
+      const last = index === folder.children.length - 1;
+      lines.push(prefix + (last ? "└── " : "├── ") + child.name);
+      lines = lines.concat(treeText(child, prefix + (last ? "    " : "│   ")));
+    });
+    return lines;
+  }
+  function showTree() {
+    writeLine("Структура папок для " + getPath(current), "info");
+    const lines = treeText(current, "");
+    if (!lines.length) writeLine("(підпапок немає)", "dim");
+    else lines.forEach(line => writeLine(line));
+    writeLine("");
+    writeLine("Примітка: команда tree показує папки, але не показує файли.", "dim");
+  }
+  function showHelp() {
+    writeLine("ДОСТУПНІ КОМАНДИ", "info");
+    writeLine("  dir          переглянути вміст поточної папки");
+    writeLine("  cd назва     перейти у вкладену папку");
+    writeLine("  cd ..        повернутися на рівень вище");
+    writeLine("  cd \\         перейти до кореня диска C:");
+    writeLine("  tree         показати дерево папок");
+    writeLine("  cls          очистити екран");
+    writeLine("  target.exe   запустити потрібний файл із поточної папки");
+  }
+  function changeDirectory(argument) {
+    let value = argument.trim();
+    if (!value) {
+      writeLine(getPath(current));
+      return;
+    }
+    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+      value = value.slice(1, -1);
+    }
+    let destination = current;
+    const driveMatch = value.match(/^([a-z]):[\\/]/i);
+    if (driveMatch) {
+      if (driveMatch[1].toUpperCase() !== "C") {
+        writeLine("Системі не вдається знайти вказаний диск.", "bad");
+        return;
+      }
+      destination = driveRoot;
+      value = value.slice(3);
+    } else if (value.startsWith("\\") || value.startsWith("/")) {
+      destination = driveRoot;
+      value = value.replace(/^[\\/]+/, "");
+    }
+    const parts = value.split(/[\\/]+/).filter(Boolean);
+    for (const part of parts) {
+      if (part === ".") continue;
+      if (part === "..") {
+        if (destination.parent) destination = destination.parent;
+        continue;
+      }
+      const next = destination.children.find(folder => folder.name.toLowerCase() === part.toLowerCase());
+      if (!next) {
+        writeLine("Системі не вдається знайти вказаний шлях: " + part, "bad");
+        return;
+      }
+      destination = next;
+    }
+    if (destination !== current) {
+      current = destination;
+      moveTotal++;
+      updateStatus();
+      writeLine(getPath(current), "good");
+    }
+  }
+  function launchFile(name) {
+    const normalized = name.toLowerCase().replace(/^\.\\/, "");
+    if (normalized === "target.exe" && current.files.includes("target.exe")) {
+      finishChallenge();
+      return;
+    }
+    if (normalized === "setup.exe" && current.files.includes("setup.exe")) {
+      writeLine("Це інший виконуваний файл. За умовою потрібно знайти саме target.exe.", "warn");
+      return;
+    }
+    writeLine("Не вдалося знайти файл " + name + " у поточній папці.", "bad");
+    writeLine("Перевір розташування за допомогою dir або перейди в інший каталог командою cd.", "dim");
+  }
+  function finishChallenge() {
+    finished = true;
+    writeLine("");
+    writeLine("Запуск target.exe...", "good");
+    const success = document.createElement("div");
+    success.className = "success-block";
+    const title = document.createElement("div");
+    title.className = "success-title";
+    title.textContent = "ВІТАЄМО! ПРАКТИЧНУ РОБОТУ ВИКОНАНО!";
+    success.appendChild(title);
+    const message = document.createElement("div");
+    message.textContent = "Ти знайшов target.exe, правильно переміщаючись між папками за допомогою команди cd, і успішно запустив його. Чудова робота!";
+    success.appendChild(message);
+    const art = document.createElement("pre");
+    art.className = "ascii-mask";
+    art.textContent = String.raw`             .-=========-.
+          .-'  _     _  '-.
+         /    (o)   (o)    \\
+        |        .-.         |
+        |     .-'   '-.      |
+        |    /  .---.  \\     |
+        |    \\  '---'  /     |
+        |     '-.____.-'      |
+         \\       /~~~\\      /
+          '.__  /  /\\  \\ __.'
+              \/  /  \\  \/
+              /__/    \\__\\
+               / /    \\ \\
+              /_/      \\_\\`;
+    success.appendChild(art);
+    const last = document.createElement("div");
+    last.textContent = "Шлях до знайденого файлу: " + getPath(targetFolder) + "\\target.exe";
+    last.style.cssText = "color:#8fdca8;font:12px Consolas,monospace;margin-top:8px;overflow-wrap:anywhere";
+    success.appendChild(last);
+    output.appendChild(success);
+    writeLine("");
+    writeLine("Можеш натиснути «Нова спроба», щоб отримати інше дерево папок.", "info");
+    input.disabled = true;
+    input.placeholder = "Завдання виконано — створи нову спробу";
+    updateStatus();
+    output.scrollTop = output.scrollHeight;
+  }
+  function execute(raw) {
+    if (finished) return;
+    const command = raw.trim();
+    if (!command) return;
+    writeCommand(command);
+    commandTotal++;
+    history.push(command);
+    historyIndex = history.length;
+    const firstSpace = command.search(/\s/);
+    const cmd = (firstSpace === -1 ? command : command.slice(0, firstSpace)).toLowerCase();
+    const arg = firstSpace === -1 ? "" : command.slice(firstSpace).trim();
+
+    if (cmd === "dir" && !arg) listDirectory();
+    else if (cmd === "cd") changeDirectory(arg);
+    else if (cmd === "tree" && !arg) showTree();
+    else if (cmd === "help" && !arg) showHelp();
+    else if (cmd === "cls" && !arg) { output.innerHTML = ""; writeLine("Екран очищено. Поточна папка: " + getPath(current), "dim"); }
+    else if (cmd === "target.exe" || cmd === ".\\target.exe" || cmd === "setup.exe") launchFile(cmd);
+    else if (cmd.endsWith(".exe")) launchFile(command);
+    else writeLine("'" + command + "' не є внутрішньою або зовнішньою командою.", "bad");
+    updateStatus();
+  }
+  function newChallenge() {
+    buildTree();
+    current = startFolder;
+    commandTotal = 0;
+    moveTotal = 0;
+    finished = false;
+    history = [];
+    historyIndex = 0;
+    output.innerHTML = "";
+    input.disabled = false;
+    input.value = "";
+    input.placeholder = "Введи команду...";
+    updateStatus();
+    welcome();
+    input.focus();
+  }
+
+  input.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      const value = input.value;
+      input.value = "";
+      execute(value);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      if (history.length) {
+        historyIndex = Math.max(0, historyIndex - 1);
+        input.value = history[historyIndex] || "";
+      }
+    } else if (event.key === "ArrowDown") {
+      event.preventDefault();
+      historyIndex = Math.min(history.length, historyIndex + 1);
+      input.value = history[historyIndex] || "";
+    }
+  });
+  document.getElementById("newChallenge").addEventListener("click", newChallenge);
+  document.querySelectorAll(".shortcut").forEach(button => {
+    button.addEventListener("click", () => {
+      if (finished) return;
+      const command = button.dataset.command;
+      input.value = command;
+      execute(command);
+      input.value = "";
+      input.focus();
+    });
+  });
+
+  newChallenge();
+})();
+</script>
+</body>
+</html>
